@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raqam Topish O'yini</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+        }
+        h1 {
+            color: #1a1a2e;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+        .difficulty-section {
+            margin-bottom: 1.5rem;
+        }
+        .difficulty-section p {
+            margin-bottom: 0.8rem;
+            color: #555;
+        }
+        .difficulty-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .btn-difficulty {
+            background: #e94560;
+            color: white;
+        }
+        .btn-difficulty:hover {
+            background: #d63850;
+            transform: translateY(-2px);
+        }
+        .game-section {
+            display: none;
+        }
+        .game-section.active {
+            display: block;
+        }
+        .attempts-info {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-weight: 500;
+        }
+        .message.hint {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        .message.success {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        .message.error {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+        .message.wrong {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .message.last-attempt {
+            background: #fce4ec;
+            color: #880e4f;
+            border: 2px solid #e91e63;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+        .btn-guess {
+            background: #1a1a2e;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+        }
+        .btn-guess:hover {
+            background: #16213e;
+        }
+        .btn-restart {
+            background: #4caf50;
+            color: white;
+            margin-top: 1rem;
+        }
+        .btn-restart:hover {
+            background: #43a047;
+        }
+        .history {
+            margin-top: 1rem;
+            text-align: left;
+        }
+        .history h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .history-item {
+            background: #f5f5f5;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Raqam Topish O'yini</h1>
+        
+        <div class="difficulty-section" id="difficultySection">
+            <p>Imkoniyatlar sonini tanlang:</p>
+            <div class="difficulty-buttons">
+                <button class="btn btn-difficulty" onclick="startGame(3)">3 ta imkoniyat</button>
+                <button class="btn btn-difficulty" onclick="startGame(5)">5 ta imkoniyat</button>
+                <button class="btn btn-difficulty" onclick="startGame(7)">7 ta imkoniyat</button>
+            </div>
+        </div>
+
+        <div class="game-section" id="gameSection">
+            <div class="attempts-info">
+                Qolgan imkoniyatlar: <strong id="remainingAttempts">0</strong> / <span id="totalAttempts">0</span>
+            </div>
+            
+            <p>0 dan 100 gacha bo'lgan raqamni toping!</p>
+            
+            <input type="number" id="guessInput" min="0" max="100" placeholder="Raqam kiriting...">
+            <button class="btn btn-guess" onclick="makeGuess()">Tasdiqlash</button>
+            
+            <div id="message"></div>
+            
+            <div class="history" id="historySection">
+                <h3>Taxminlar tarixi:</h3>
+                <div class="history-list" id="historyList"></div>
+            </div>
+            
+            <button class="btn btn-restart" onclick="restartGame()">Qayta o'ynash</button>
+        </div>
+    </div>
+
+    <script>
+        let targetNumber;
+        let attemptsLeft;
+        let totalAttempts;
+        let guessHistory = [];
+
+        function startGame(attempts) {
+            totalAttempts = attempts;
+            attemptsLeft = attempts;
+            targetNumber = Math.floor(Math.random() * 101);
+            guessHistory = [];
+            
+            document.getElementById('difficultySection').style.display = 'none';
+            document.getElementById('gameSection').classList.add('active');
+            document.getElementById('remainingAttempts').textContent = attemptsLeft;
+            document.getElementById('totalAttempts').textContent = totalAttempts;
+            document.getElementById('guessInput').value = '';
+            document.getElementById('message').innerHTML = '';
+            document.getElementById('historyList').innerHTML = '';
+            
+        }
+
+        function makeGuess() {
+            const input = document.getElementById('guessInput');
+            const guess = parseInt(input.value);
+            const messageDiv = document.getElementById('message');
+            
+            if (isNaN(guess) || guess < 0 || guess > 100) {
+                messageDiv.innerHTML = '<div class="message error">Iltimos, 0 dan 100 gacha bo\'lgan raqam kiriting!</div>';
+                return;
+            }
+            
+            guessHistory.push(guess);
+            attemptsLeft--;
+            document.getElementById('remainingAttempts').textContent = attemptsLeft;
+            
+            const historyList = document.getElementById('historyList');
+            const historyItem = document.createElement('span');
+            historyItem.className = 'history-item';
+            historyItem.textContent = guess;
+            historyList.appendChild(historyItem);
+            
+            if (guess === targetNumber) {
+                messageDiv.innerHTML = '<div class="message success">🎉 Tabriklayman! Siz ' + (totalAttempts - attemptsLeft) + '-urinishda topdingiz!</div>';
+                disableInput();
+            } else if (attemptsLeft === 0) {
+                messageDiv.innerHTML = '<div class="message error">😞 Afsus! Imkoniyatlar tugadi. To\'g\'ri javob: ' + targetNumber + '</div>';
+                disableInput();
+            } else {
+                const diff = Math.abs(targetNumber - guess);
+                let hint;
+                if (diff <= 10) {
+                    hint = '🔥 juda yaqin!';
+                } else if (diff <= 30) {
+                    hint = '🟡 yaqin';
+                } else {
+                    hint = '🔵 uzoq';
+                }
+                
+                const direction = guess < targetNumber ? '↑' : '↓';
+                let messageClass = 'wrong';
+                let mathHint = '';
+                
+                if (attemptsLeft === 1) {
+                    messageClass = 'last-attempt';
+                    const isPrime = targetNumber > 1 && isPrimeNumber(targetNumber);
+                    const digitCount = targetNumber.toString().length;
+                    const tens = Math.floor(targetNumber / 10);
+                    const ones = targetNumber % 10;
+                    const sum = tens + ones;
+                    const multiplication = (targetNumber % 2 === 0) ? 'juft son' : 'toq son';
+                    
+                    const hints = [];
+                    hints.push(digitCount + ' xonali son');
+                    hints.push(multiplication);
+                    hints.push('raqamlari yig\'indisi: ' + sum);
+                    if (targetNumber >= 10) {
+                        hints.push(targetNumber + ' = ' + tens + '×10 + ' + ones);
+                    }
+                    
+                    mathHint = '<br><small>💡 Oxirgi imkoniyat! Matematik提示: ' + hints.join(' | ') + '</small>';
+                }
+                
+                messageDiv.innerHTML = '<div class="message ' + messageClass + '">' + hint + ' - ' + direction + ' ' + (guess < targetNumber ? 'Kattaroq' : 'Kichikroq') + ' raqam kiriting!' + mathHint + '</div>';
+            }
+            
+            input.value = '';
+            input.focus();
+        }
+
+        function disableInput() {
+            document.getElementById('guessInput').disabled = true;
+        }
+
+        function restartGame() {
+            document.getElementById('difficultySection').style.display = 'block';
+            document.getElementById('gameSection').classList.remove('active');
+            document.getElementById('guessInput').disabled = false;
+        }
+
+        document.getElementById('guessInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                makeGuess();
+            }
+        });
+
+        function isPrimeNumber(num) {
+            if (num < 2) return false;
+            for (let i = 2; i <= Math.sqrt(num); i++) {
+                if (num % i === 0) return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>
